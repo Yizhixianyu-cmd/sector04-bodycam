@@ -50,7 +50,7 @@
 
   #hud-top-left {
     position: fixed; top: 16px; left: 18px; z-index: 20;
-    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+    display: flex; flex-direction: column; gap: 8px; max-width: 390px;
   }
   .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .cam-btn {
@@ -176,7 +176,8 @@
 <div id="hud-top-left">
   <div class="btn-row">
     <button id="btn-settings" class="cam-btn" title="HDR 与全局光照设置 (G)">画质 / 光照 [G]</button>
-    <button id="btn-quality" class="cam-btn" title="切换性能档位：流畅 / 均衡 / 高画质 (P)">性能: 均衡 [P]</button>
+    <button id="btn-quality" class="cam-btn" title="切换性能档位：极致画质 / 均衡 / 流畅 (P)">性能: 极致画质 [P]</button>
+    <button id="btn-fullscreen" class="cam-btn" title="进入/退出全屏 (V)">全屏 [V]</button>
     <button id="btn-flashlight" class="cam-btn" title="开关手电筒 (F)">手电 [F]</button>
     <button id="btn-audio" class="cam-btn" title="开关环境音效 (M)">音效 [M]</button>
     <button id="btn-hud" class="cam-btn" title="显示/隐藏界面 HUD (H)">界面 [H]</button>
@@ -188,8 +189,8 @@
     </div>
     <div class="quality-row">
       <button class="q-btn" data-q="fast">流畅优先</button>
-      <button class="q-btn active" data-q="balanced">均衡画质</button>
-      <button class="q-btn" data-q="high">极致画质</button>
+      <button class="q-btn" data-q="balanced">均衡画质</button>
+      <button class="q-btn active" data-q="high">极致画质</button>
     </div>
     <div class="ctrl-group">
       <div class="ctrl-label"><span>太阳高度角（黄金时刻）</span><span class="val" id="val-sun">11°</span></div>
@@ -244,7 +245,7 @@
 </div>
 
 <div id="hud-bottom-left">
-  <span class="kbd">点击/拖拽</span> 转动视角 · <span class="kbd">WASD</span> 移动 · <span class="kbd">Shift</span> 冲刺 · <span class="kbd">C</span> 下蹲 · <span class="kbd">F</span> 手电 · <span class="kbd">1-4</span> 切换视角
+  <span class="kbd">点击/拖拽</span> 转动视角 · <span class="kbd">WASD</span> 移动 · <span class="kbd">Shift</span> 冲刺 · <span class="kbd">C</span> 下蹲 · <span class="kbd">F</span> 手电 · <span class="kbd">V</span> 全屏 · <span class="kbd">1-4</span> 切换视角
 </div>
 
 <div id="hud-bottom-right">
@@ -252,7 +253,7 @@
   <div class="hud-dim" id="hud-coords">X +3.8m · Z +4.2m</div>
 </div>
 
-<div id="start-banner">点击画面进入记录仪漫游 · 拖拽环顾四周 · 按 1–4 切换机位</div>
+<div id="start-banner">点击画面自动全屏并进入漫游 · 拖拽环顾四周 · 按 1–4 切换机位</div>
 <div id="touch-pad"><div id="touch-knob"></div></div>
 
 <script>
@@ -656,7 +657,7 @@
       return rt;
     }
 
-    var ssgiScale = 0.26;
+    var ssgiScale = 0.35;
     var sceneRT = makeRT(width, height, rtType, true);
     var ssgiRT = makeRT(Math.floor(width * ssgiScale), Math.floor(height * ssgiScale), rtType, false);
     var bloomBrightRT = makeRT(Math.floor(width * 0.25), Math.floor(height * 0.25), rtType, false);
@@ -1958,9 +1959,9 @@
     var qualityPresets = {
       fast:     { label: '流畅', scale: 0.65, maxDpr: 1.0,  ssgiScale: 0.22, ssgi: 0,    bloom: 35, shafts: false, grain: false, sharpness: 0.0  },
       balanced: { label: '均衡', scale: 0.85, maxDpr: 1.0,  ssgiScale: 0.26, ssgi: 85,   bloom: 58, shafts: true,  grain: true,  sharpness: 0.28 },
-      high:     { label: '高画质', scale: 1.0, maxDpr: 1.15, ssgiScale: 0.35, ssgi: 85,  bloom: 58, shafts: true,  grain: true,  sharpness: 0.36 }
+      high:     { label: '极致画质', scale: 1.0, maxDpr: 1.15, ssgiScale: 0.35, ssgi: 85,  bloom: 58, shafts: true,  grain: true,  sharpness: 0.36 }
     };
-    var currentQuality = 'balanced';
+    var currentQuality = 'high';
     function calcPixelRatio(preset) {
       return Math.min(window.devicePixelRatio || 1, preset.maxDpr) * preset.scale;
     }
@@ -2036,17 +2037,80 @@
       autoExposure: true,
       shafts: true,
       grainEnabled: true,
-      sharpness: 0.28
+      sharpness: 0.36
     };
 
     // UI Controls Wiring
     var panel = document.getElementById('settings-panel');
     var btnSettings = document.getElementById('btn-settings');
     var btnQuality = document.getElementById('btn-quality');
+    var btnFullscreen = document.getElementById('btn-fullscreen');
     var btnFlash = document.getElementById('btn-flashlight');
     var btnAudio = document.getElementById('btn-audio');
     var btnHud = document.getElementById('btn-hud');
     var qBtns = document.querySelectorAll('.q-btn');
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+    function enterFullscreen() {
+      if (isFullscreen()) return;
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
+        try {
+          var ret = req.call(el);
+          if (ret && typeof ret.catch === 'function') ret.catch(function () {});
+        } catch (err) {}
+      }
+    }
+    function exitFullscreen() {
+      if (!isFullscreen()) return;
+      var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex) {
+        try {
+          var ret = ex.call(document);
+          if (ret && typeof ret.catch === 'function') ret.catch(function () {});
+        } catch (err) {}
+      }
+    }
+    function toggleFullscreen() {
+      if (isFullscreen()) exitFullscreen();
+      else enterFullscreen();
+    }
+    function updateFullscreenBtn() {
+      var fs = isFullscreen();
+      if (btnFullscreen) {
+        btnFullscreen.textContent = fs ? '退出全屏 [V]' : '全屏 [V]';
+        btnFullscreen.classList.toggle('active', fs);
+      }
+    }
+    function handleResize() {
+      var w = window.innerWidth, h = window.innerHeight;
+      var p = qualityPresets[currentQuality];
+      var pr = calcPixelRatio(p);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(pr);
+      renderer.setSize(w, h);
+      pipeline.resize(w * pr, h * pr, p.ssgiScale);
+    }
+
+    // Attempt fullscreen on load (works in kiosk/app contexts) + auto-enter on first user gesture
+    enterFullscreen();
+    var autoFsDone = false;
+    function triggerFirstGestureFullscreen(e) {
+      if (autoFsDone) return;
+      if (e && e.target === btnFullscreen) { autoFsDone = true; return; }
+      if (e && e.type === 'keydown' && (e.code === 'Escape' || e.code === 'KeyV')) return;
+      autoFsDone = true;
+      enterFullscreen();
+    }
+    document.addEventListener('click', triggerFirstGestureFullscreen, true);
+    document.addEventListener('touchend', triggerFirstGestureFullscreen, true);
+    document.addEventListener('keydown', triggerFirstGestureFullscreen, true);
+    document.addEventListener('fullscreenchange', function () { updateFullscreenBtn(); handleResize(); });
+    document.addEventListener('webkitfullscreenchange', function () { updateFullscreenBtn(); handleResize(); });
+    updateFullscreenBtn();
 
     function applyQualityPreset(key) {
       var p = qualityPresets[key];
@@ -2076,7 +2140,7 @@
     }
 
     function cycleQualityPreset() {
-      var order = ['balanced', 'fast', 'high'];
+      var order = ['high', 'balanced', 'fast'];
       var next = order[(order.indexOf(currentQuality) + 1) % order.length];
       applyQualityPreset(next);
     }
@@ -2087,6 +2151,7 @@
     }
     btnSettings.addEventListener('click', toggleSettings);
     btnQuality.addEventListener('click', cycleQualityPreset);
+    if (btnFullscreen) btnFullscreen.addEventListener('click', function () { autoFsDone = true; toggleFullscreen(); });
     for (var qi = 0; qi < qBtns.length; qi++) {
       qBtns[qi].addEventListener('click', function () {
         applyQualityPreset(this.getAttribute('data-q'));
@@ -2137,12 +2202,15 @@
     }
     document.getElementById('start-banner').addEventListener('click', function () {
       this.classList.add('hidden'); audio.enableIfFirstGesture();
+      autoFsDone = true;
+      enterFullscreen();
       if (renderer.domElement.requestPointerLock) { try { renderer.domElement.requestPointerLock(); } catch (err) {} }
     });
 
     window.addEventListener('keydown', function (e) {
       if (e.code === 'KeyG') toggleSettings();
       else if (e.code === 'KeyP') cycleQualityPreset();
+      else if (e.code === 'KeyV') { autoFsDone = true; toggleFullscreen(); }
       else if (e.code === 'KeyF') btnFlash.classList.toggle('active', bodycam.toggleTorch());
       else if (e.code === 'KeyM') btnAudio.classList.toggle('active', audio.toggle());
       else if (e.code === 'KeyH') {
@@ -2155,15 +2223,7 @@
       else if (e.code === 'Digit4') bodycam.setWaypoint(3);
     });
 
-    window.addEventListener('resize', function () {
-      var w = window.innerWidth, h = window.innerHeight;
-      var p = qualityPresets[currentQuality];
-      var pr = calcPixelRatio(p);
-      camera.aspect = w / h; camera.updateProjectionMatrix();
-      renderer.setPixelRatio(pr);
-      renderer.setSize(w, h);
-      pipeline.resize(w * pr, h * pr, p.ssgiScale);
-    });
+    window.addEventListener('resize', handleResize);
 
     var hudClock = document.getElementById('hud-clock');
     var hudExp = document.getElementById('hud-exposure');
