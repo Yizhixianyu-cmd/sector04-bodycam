@@ -50,30 +50,40 @@
 
   #hud-top-left {
     position: fixed; top: 16px; left: 18px; z-index: 20;
-    display: flex; flex-direction: column; gap: 8px; max-width: 320px;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
   }
   .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .cam-btn {
-    background: rgba(10, 9, 8, 0.72);
+    background: rgba(10, 9, 8, 0.84);
     border: 1px solid rgba(255, 214, 165, 0.24);
     color: #efeae0; font-family: inherit; font-size: 11px;
     padding: 6px 10px; border-radius: 5px; cursor: pointer;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     transition: background 0.15s, border-color 0.15s, color 0.15s;
     letter-spacing: 0.04em;
   }
-  .cam-btn:hover { background: rgba(34, 26, 20, 0.88); border-color: rgba(255, 184, 108, 0.6); }
-  .cam-btn.active { background: rgba(217, 119, 36, 0.36); border-color: #f59e0b; color: #fff3db; }
+  .cam-btn:hover { background: rgba(34, 26, 20, 0.94); border-color: rgba(255, 184, 108, 0.6); }
+  .cam-btn.active { background: rgba(217, 119, 36, 0.42); border-color: #f59e0b; color: #fff3db; }
 
   #settings-panel {
     display: none;
-    background: rgba(10, 9, 8, 0.86);
+    background: rgba(10, 9, 8, 0.92);
     border: 1px solid rgba(255, 214, 165, 0.22);
     border-radius: 8px; padding: 12px 13px;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 12px 32px rgba(0,0,0,0.72);
     font-size: 11px;
   }
+  .quality-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;
+    margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(255,255,255,0.09);
+  }
+  .q-btn {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    color: #d8d2c6; font-family: inherit; font-size: 10.5px; padding: 5px 4px;
+    border-radius: 4px; cursor: pointer; text-align: center;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .q-btn:hover { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.5); }
+  .q-btn.active { background: rgba(217, 119, 36, 0.42); border-color: #f59e0b; color: #fff3db; font-weight: 700; }
   #settings-panel.open { display: block; }
   .panel-title {
     font-size: 11px; font-weight: 700; letter-spacing: 0.09em;
@@ -109,10 +119,10 @@
 
   #hud-bottom-left {
     position: fixed; bottom: 16px; left: 18px; z-index: 10;
-    pointer-events: none; font-size: 11px; color: rgba(236, 232, 223, 0.82);
+    pointer-events: none; font-size: 11px; color: rgba(236, 232, 223, 0.84);
     text-shadow: 0 1px 4px rgba(0,0,0,0.95);
-    background: rgba(8, 7, 6, 0.52); padding: 6px 10px; border-radius: 5px;
-    border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(4px);
+    background: rgba(8, 7, 6, 0.74); padding: 6px 10px; border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.08);
   }
   .kbd {
     display: inline-block; padding: 1px 5px; margin: 0 2px;
@@ -128,11 +138,11 @@
 
   #start-banner {
     position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
-    z-index: 15; background: rgba(10, 9, 8, 0.8);
+    z-index: 15; background: rgba(10, 9, 8, 0.88);
     border: 1px solid rgba(245, 168, 72, 0.5);
     color: #f8f2e6; padding: 8px 16px; border-radius: 999px;
     font-size: 12px; letter-spacing: 0.04em; cursor: pointer;
-    backdrop-filter: blur(8px); transition: opacity 0.3s;
+    transition: opacity 0.3s;
     box-shadow: 0 6px 22px rgba(0,0,0,0.65);
   }
   #start-banner.hidden { opacity: 0; pointer-events: none; }
@@ -166,6 +176,7 @@
 <div id="hud-top-left">
   <div class="btn-row">
     <button id="btn-settings" class="cam-btn" title="HDR 与全局光照设置 (G)">画质 / 光照 [G]</button>
+    <button id="btn-quality" class="cam-btn" title="切换性能档位：流畅 / 均衡 / 高画质 (P)">性能: 均衡 [P]</button>
     <button id="btn-flashlight" class="cam-btn" title="开关手电筒 (F)">手电 [F]</button>
     <button id="btn-audio" class="cam-btn" title="开关环境音效 (M)">音效 [M]</button>
     <button id="btn-hud" class="cam-btn" title="显示/隐藏界面 HUD (H)">界面 [H]</button>
@@ -174,6 +185,11 @@
     <div class="panel-title">
       <span>HDR / 全局光照 / 记录仪</span>
       <span id="hdr-badge" style="font-size:9px;color:#93c5fd;">HDR16F · 环境光</span>
+    </div>
+    <div class="quality-row">
+      <button class="q-btn" data-q="fast">流畅优先</button>
+      <button class="q-btn active" data-q="balanced">均衡画质</button>
+      <button class="q-btn" data-q="high">极致画质</button>
     </div>
     <div class="ctrl-group">
       <div class="ctrl-label"><span>太阳高度角（黄金时刻）</span><span class="val" id="val-sun">11°</span></div>
@@ -389,7 +405,7 @@
         'float fbm(vec2 p) {',
         '  float v = 0.0; float a = 0.5;',
         '  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);',
-        '  for (int i = 0; i < 5; i++) {',
+        '  for (int i = 0; i < 3; i++) {',
         '    v += a * vnoise(p);',
         '    p = rot * p * 2.04 + vec2(1.7, 9.2);',
         '    a *= 0.5;',
@@ -431,8 +447,8 @@
         '    float cBase = fbm(cloudUV * 0.42 + drift);',
         '    float cDetail = fbm(cloudUV * 1.15 - drift * 1.4 + vec2(cBase * 0.6));',
         '    float cloudMask = smoothstep(0.42, 0.78, cBase * 0.68 + cDetail * 0.38);',
-        '    // High wispy cirrus layer',
-        '    float cirrus = smoothstep(0.56, 0.86, fbm(cloudUV * vec2(0.85, 0.28) + drift * 0.6)) * 0.42;',
+        '    // High wispy cirrus layer (fast single-octave blend)',
+        '    float cirrus = smoothstep(0.56, 0.86, vnoise(cloudUV * vec2(1.4, 0.48) + drift * 0.6) * 0.7 + cBase * 0.35) * 0.38;',
         '    float totalCloud = clamp(cloudMask + cirrus, 0.0, 1.0) * smoothstep(0.012, 0.14, elev);',
         '',
         '    // Cloud shading: dark twilight-plum tops vs blazing golden-orange sun-facing undersides',
@@ -570,8 +586,9 @@
         '  float ndv = abs(dot(normalize(vWorldNormal), viewDir));',
         '  float fresnel = pow(max(ndv, 0.0001), uFresnelPow);',
         '  vec3 np = vWorldPos * 0.58 + vec3(uTime * 0.04, -uTime * 0.06, uTime * 0.02);',
-        '  float haze = noise3(np) * 0.65 + noise3(np * 2.2 + 3.1) * 0.35;',
-        '  float motes = pow(max(noise3(vWorldPos * 4.0 + vec3(-uTime * 0.12, uTime * 0.16, 0.0)), 0.0001), 9.0);',
+        '  float haze = noise3(np) * 0.75 + 0.25 * (0.5 + 0.5 * sin(np.x * 3.1 + np.y * 2.3 + np.z * 2.7));',
+        '  float mWave = sin(vWorldPos.x * 5.3 - uTime * 0.5) * cos(vWorldPos.y * 6.1 + uTime * 0.6) * sin(vWorldPos.z * 4.7 + uTime * 0.3);',
+        '  float motes = pow(max(mWave, 0.0), 6.0) * 0.65;',
         '  float dust = mix(1.0, 0.35 + 1.0 * haze + 2.8 * motes, uDustDensity);',
         '  float alpha = entryFade * tailFade * fresnel * dust * uIntensity;',
         '  gl_FragColor = vec4(uColor * alpha, alpha);',
@@ -639,19 +656,12 @@
       return rt;
     }
 
+    var ssgiScale = 0.26;
     var sceneRT = makeRT(width, height, rtType, true);
-    var ssgiRT = makeRT(Math.floor(width * 0.35), Math.floor(height * 0.35), rtType, false);
-    var bloomBrightRT = makeRT(Math.floor(width * 0.5), Math.floor(height * 0.5), rtType, false);
+    var ssgiRT = makeRT(Math.floor(width * ssgiScale), Math.floor(height * ssgiScale), rtType, false);
+    var bloomBrightRT = makeRT(Math.floor(width * 0.25), Math.floor(height * 0.25), rtType, false);
     var bloomBlurA = makeRT(Math.floor(width * 0.25), Math.floor(height * 0.25), rtType, false);
     var bloomBlurB = makeRT(Math.floor(width * 0.25), Math.floor(height * 0.25), rtType, false);
-
-    var lumSize = 16;
-    var lumRT = new THREE.WebGLRenderTarget(lumSize, lumSize, {
-      type: THREE.UnsignedByteType, format: THREE.RGBAFormat,
-      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-      depthBuffer: false, stencilBuffer: false
-    });
-    var lumBuf = new Uint8Array(lumSize * lumSize * 4);
 
     var quadScene = new THREE.Scene();
     var quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -702,10 +712,10 @@
         '  }',
         '  float aoAcc = 0.0; vec3 giAcc = vec3(0.0); float wSum = 0.001;',
         '  float aspect = uResolution.x / max(uResolution.y, 1.0);',
-        '  for (int i = 0; i < 8; i++) {',
+        '  for (int i = 0; i < 6; i++) {',
         '    float fi = float(i);',
         '    float ang = fi * 2.39996323;',
-        '    float r = uRadius * sqrt((fi + 0.5) / 8.0);',
+        '    float r = uRadius * sqrt((fi + 0.5) / 6.0);',
         '    vec2 off = vec2(cos(ang) / aspect, sin(ang)) * r;',
         '    vec2 suv = clamp(vUv + off, 0.002, 0.998);',
         '    vec3 sCol = texture2D(tColor, suv).rgb;',
@@ -718,7 +728,7 @@
         '      aoAcc += step(0.025, dz) * rng;',
         '      // Only genuinely bright sunlit pixels (luma > 0.65) donate warm indirect GI bounce!',
         '      float energy = max(sLuma - 0.65, 0.0);',
-        '      float distAtten = 1.0 - (fi / 8.0) * 0.55;',
+        '      float distAtten = 1.0 - (fi / 6.0) * 0.55;',
         '      float w = rng * distAtten;',
         '      giAcc += (sCol / max(sLuma, 0.001)) * min(energy, 2.2) * w;',
         '      wSum += w;',
@@ -727,7 +737,7 @@
         '      giAcc += sCol * energy * 0.5; wSum += 1.0;',
         '    }',
         '  }',
-        '  float ao = 1.0 - clamp((aoAcc / 8.0) * 1.85, 0.0, 0.88);',
+        '  float ao = 1.0 - clamp((aoAcc / 6.0) * 1.85, 0.0, 0.88);',
         '  ao = mix(ao, 1.0, smoothstep(0.9, 2.2, cLuma));',
         '  // Keep GI bounce strictly localized & saturated — zero grey veil in dark shadows',
         '  vec3 gi = min((giAcc / wSum) * uGIBounceTint * 0.35, vec3(0.85));',
@@ -784,24 +794,7 @@
       ].join('\n')
     });
 
-    // Pass 4: Luminance Metering
-    var lumMat = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: sceneRT.texture } },
-      depthTest: false, depthWrite: false,
-      vertexShader: fullScreenVS,
-      fragmentShader: [
-        'uniform sampler2D tColor;',
-        'varying vec2 vUv;',
-        'void main() {',
-        '  vec3 c = texture2D(tColor, vUv).rgb;',
-        '  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));',
-        '  float enc = clamp((log2(max(l, 0.002)) + 9.0) / 14.0, 0.0, 1.0);',
-        '  gl_FragColor = vec4(enc, enc, enc, 1.0);',
-        '}'
-      ].join('\n')
-    });
-
-    // Pass 5: Punchy Filmic ACES + Contrast S-Curve + Golden Halation + Bodycam Optics
+    // Pass 4: Punchy Filmic ACES + Contrast S-Curve + Golden Halation + Bodycam Optics
     var compositeUniforms = {
       tScene:         { value: sceneRT.texture },
       tSSGI:          { value: ssgiRT.texture },
@@ -872,29 +865,35 @@
         '  }',
         '  vec2 centerVec = uv - 0.5;',
         '  float dist2 = dot(centerVec, centerVec);',
-        '  vec2 caOff = centerVec * dist2 * uCAIntensity * 3.5;',
-        '  vec3 sceneCol;',
-        '  sceneCol.r = texture2D(tScene, clamp(uv + caOff, 0.001, 0.999)).r;',
-        '  sceneCol.g = texture2D(tScene, uv).g;',
-        '  sceneCol.b = texture2D(tScene, clamp(uv - caOff, 0.001, 0.999)).b;',
+        '  vec3 sceneCol = texture2D(tScene, uv).rgb;',
+        '  if (uCAIntensity > 0.0001) {',
+        '    vec2 caOff = centerVec * dist2 * uCAIntensity * 3.5;',
+        '    sceneCol.r = texture2D(tScene, clamp(uv + caOff, 0.001, 0.999)).r;',
+        '    sceneCol.b = texture2D(tScene, clamp(uv - caOff, 0.001, 0.999)).b;',
+        '  }',
         '',
-        '  // Crisp unsharp-mask micro-contrast (bodycam optical sharpness)',
-        '  vec2 tx = 1.0 / max(uResolution, vec2(1.0));',
-        '  vec3 blurN = 0.25 * (',
-        '    texture2D(tScene, uv + vec2(tx.x, 0.0)).rgb +',
-        '    texture2D(tScene, uv - vec2(tx.x, 0.0)).rgb +',
-        '    texture2D(tScene, uv + vec2(0.0, tx.y)).rgb +',
-        '    texture2D(tScene, uv - vec2(0.0, tx.y)).rgb);',
-        '  sceneCol = max(sceneCol + (sceneCol - blurN) * uSharpness, vec3(0.0));',
+        '  // Fast 2-tap diagonal unsharp-mask micro-contrast (bodycam optical sharpness)',
+        '  if (uSharpness > 0.001) {',
+        '    vec2 tx = 1.0 / max(uResolution, vec2(1.0));',
+        '    vec3 blurN = 0.5 * (',
+        '      texture2D(tScene, uv + tx).rgb +',
+        '      texture2D(tScene, uv - tx).rgb);',
+        '    sceneCol = max(sceneCol + (sceneCol - blurN) * uSharpness, vec3(0.0));',
+        '  }',
         '',
         '  // Apply deep SSAO crevice darkening + localized warm SSGI bleed',
-        '  vec4 giAo = texture2D(tSSGI, uv);',
-        '  float ao = mix(1.0, giAo.a, uSSAOIntensity);',
-        '  vec3 hdr = sceneCol * ao + giAo.rgb * uSSGIIntensity * (0.12 + 0.55 * min(sceneCol, vec3(1.0)));',
+        '  vec3 hdr = sceneCol;',
+        '  if (uSSGIIntensity > 0.001 || uSSAOIntensity > 0.001) {',
+        '    vec4 giAo = texture2D(tSSGI, uv);',
+        '    float ao = mix(1.0, giAo.a, uSSAOIntensity);',
+        '    hdr = sceneCol * ao + giAo.rgb * uSSGIIntensity * (0.12 + 0.55 * min(sceneCol, vec3(1.0)));',
+        '  }',
         '',
         '  // Add HDR Bloom with warm golden-hour optical halation',
-        '  vec3 bloom = texture2D(tBloom, uv).rgb;',
-        '  hdr += bloom * vec3(1.08, 0.98, 0.88) * uBloomIntensity;',
+        '  if (uBloomIntensity > 0.001) {',
+        '    vec3 bloom = texture2D(tBloom, uv).rgb;',
+        '    hdr += bloom * vec3(1.08, 0.98, 0.88) * uBloomIntensity;',
+        '  }',
         '',
         '  // Exposure + ACES Filmic Tone Mapping',
         '  hdr *= uExposure;',
@@ -927,17 +926,20 @@
     var currentExposure = 1.15;
     var targetExposure = 1.15;
     var frameCount = 0;
+    var _lookDir = new THREE.Vector3();
+    var _fallbackSun = new THREE.Vector3(-0.86, 0.19, 0.47);
 
     return {
       isHDRFloat: isHDRFloat,
       uniforms: compositeUniforms,
       getExposure: function () { return currentExposure; },
-      resize: function (w, h) {
+      resize: function (w, h, customSSGIScale) {
+        if (customSSGIScale) ssgiScale = customSSGIScale;
         width = Math.max(2, Math.floor(w));
         height = Math.max(2, Math.floor(h));
         sceneRT.setSize(width, height);
-        ssgiRT.setSize(Math.max(1, Math.floor(width * 0.35)), Math.max(1, Math.floor(height * 0.35)));
-        bloomBrightRT.setSize(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
+        ssgiRT.setSize(Math.max(1, Math.floor(width * ssgiScale)), Math.max(1, Math.floor(height * ssgiScale)));
+        bloomBrightRT.setSize(Math.max(1, Math.floor(width * 0.25)), Math.max(1, Math.floor(height * 0.25)));
         bloomBlurA.setSize(Math.max(1, Math.floor(width * 0.25)), Math.max(1, Math.floor(height * 0.25)));
         bloomBlurB.setSize(Math.max(1, Math.floor(width * 0.25)), Math.max(1, Math.floor(height * 0.25)));
         ssgiMat.uniforms.uResolution.value.set(width, height);
@@ -976,8 +978,8 @@
 
         if (state.autoExposure) {
           // Zero-stall physical eye-adaptation metering (no gl.readPixels GPU flush!)
-          var lookDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-          var sunFacing = Math.max(0.0, lookDir.dot(state.sunDir || new THREE.Vector3(-0.86, 0.19, 0.47)));
+          _lookDir.set(0, 0, -1).applyQuaternion(camera.quaternion);
+          var sunFacing = Math.max(0.0, _lookDir.dot(state.sunDir || _fallbackSun));
           var westProximity = THREE.MathUtils.clamp((-camera.position.x + 2.0) / 12.0, 0.0, 1.0);
           var shadowNook = (camera.position.x > 3.2 && camera.position.z < -0.5) ? 0.35 : 0.0;
           var estBright = 0.14 + sunFacing * 0.24 + westProximity * 0.10 - shadowNook * 0.07;
@@ -997,6 +999,7 @@
         compositeUniforms.uFisheyeZoom.value = 1.0 - 0.072 * state.fisheye;
         compositeUniforms.uCAIntensity.value = state.grainEnabled ? 0.0034 : 0.0;
         compositeUniforms.uGrainIntensity.value = state.grainEnabled ? 0.022 : 0.0;
+        compositeUniforms.uSharpness.value = state.sharpness !== undefined ? state.sharpness : 0.28;
 
         quadMesh.material = compositeMat;
         renderer.setRenderTarget(null);
@@ -1737,6 +1740,7 @@
       for (var j = 0; j < bounceLights.length; j++) {
         bounceLights[j].light.intensity = bounceLights[j].base * sunNorm * giGain;
       }
+      renderer.shadowMap.needsUpdate = true;
     }
     updateSunDirection(11, 1.0);
 
@@ -1950,11 +1954,22 @@
    * ====================================================================== */
   window.addEventListener('load', function () {
     var container = document.getElementById('canvas-wrap');
-    var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
+    var renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    var qualityPresets = {
+      fast:     { label: '流畅', scale: 0.65, maxDpr: 1.0,  ssgiScale: 0.22, ssgi: 0,    bloom: 35, shafts: false, grain: false, sharpness: 0.0  },
+      balanced: { label: '均衡', scale: 0.85, maxDpr: 1.0,  ssgiScale: 0.26, ssgi: 85,   bloom: 58, shafts: true,  grain: true,  sharpness: 0.28 },
+      high:     { label: '高画质', scale: 1.0, maxDpr: 1.15, ssgiScale: 0.35, ssgi: 85,  bloom: 58, shafts: true,  grain: true,  sharpness: 0.36 }
+    };
+    var currentQuality = 'balanced';
+    function calcPixelRatio(preset) {
+      return Math.min(window.devicePixelRatio || 1, preset.maxDpr) * preset.scale;
+    }
+    renderer.setPixelRatio(calcPixelRatio(qualityPresets[currentQuality]));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.physicallyCorrectLights = true;
     container.appendChild(renderer.domElement);
 
@@ -1969,7 +1984,7 @@
     var initSunDir = new THREE.Vector3(-0.86, 0.19, 0.47).normalize();
     scene.environment = buildHDRIBL(renderer, initSunDir);
 
-    var maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    var maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     var secTex = createSecondaryTextures(renderer);
     var texLoader = new THREE.TextureLoader();
 
@@ -2020,21 +2035,63 @@
       fisheye: 1.0,
       autoExposure: true,
       shafts: true,
-      grainEnabled: true
+      grainEnabled: true,
+      sharpness: 0.28
     };
 
     // UI Controls Wiring
     var panel = document.getElementById('settings-panel');
     var btnSettings = document.getElementById('btn-settings');
+    var btnQuality = document.getElementById('btn-quality');
     var btnFlash = document.getElementById('btn-flashlight');
     var btnAudio = document.getElementById('btn-audio');
     var btnHud = document.getElementById('btn-hud');
+    var qBtns = document.querySelectorAll('.q-btn');
+
+    function applyQualityPreset(key) {
+      var p = qualityPresets[key];
+      if (!p) return;
+      currentQuality = key;
+      var pr = calcPixelRatio(p);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      pipeline.resize(window.innerWidth * pr, window.innerHeight * pr, p.ssgiScale);
+      state.ssgi = p.ssgi / 100;
+      state.bloom = p.bloom / 100;
+      state.shafts = p.shafts;
+      state.grainEnabled = p.grain;
+      state.sharpness = p.sharpness;
+      document.getElementById('sl-ssgi').value = p.ssgi;
+      document.getElementById('val-ssgi').textContent = p.ssgi + '%';
+      document.getElementById('sl-bloom').value = p.bloom;
+      document.getElementById('val-bloom').textContent = p.bloom + '%';
+      document.getElementById('chk-shafts').checked = p.shafts;
+      document.getElementById('chk-grain').checked = p.grain;
+      btnQuality.textContent = '性能: ' + p.label + ' [P]';
+      btnQuality.classList.toggle('active', key === 'fast');
+      for (var i = 0; i < qBtns.length; i++) {
+        qBtns[i].classList.toggle('active', qBtns[i].getAttribute('data-q') === key);
+      }
+      renderer.shadowMap.needsUpdate = true;
+    }
+
+    function cycleQualityPreset() {
+      var order = ['balanced', 'fast', 'high'];
+      var next = order[(order.indexOf(currentQuality) + 1) % order.length];
+      applyQualityPreset(next);
+    }
 
     function toggleSettings() {
       panel.classList.toggle('open');
       btnSettings.classList.toggle('active', panel.classList.contains('open'));
     }
     btnSettings.addEventListener('click', toggleSettings);
+    btnQuality.addEventListener('click', cycleQualityPreset);
+    for (var qi = 0; qi < qBtns.length; qi++) {
+      qBtns[qi].addEventListener('click', function () {
+        applyQualityPreset(this.getAttribute('data-q'));
+      });
+    }
     btnFlash.addEventListener('click', function () { btnFlash.classList.toggle('active', bodycam.toggleTorch()); });
     btnAudio.addEventListener('click', function () { btnAudio.classList.toggle('active', audio.toggle()); });
     btnHud.addEventListener('click', function () {
@@ -2085,6 +2142,7 @@
 
     window.addEventListener('keydown', function (e) {
       if (e.code === 'KeyG') toggleSettings();
+      else if (e.code === 'KeyP') cycleQualityPreset();
       else if (e.code === 'KeyF') btnFlash.classList.toggle('active', bodycam.toggleTorch());
       else if (e.code === 'KeyM') btnAudio.classList.toggle('active', audio.toggle());
       else if (e.code === 'KeyH') {
@@ -2099,9 +2157,12 @@
 
     window.addEventListener('resize', function () {
       var w = window.innerWidth, h = window.innerHeight;
+      var p = qualityPresets[currentQuality];
+      var pr = calcPixelRatio(p);
       camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(pr);
       renderer.setSize(w, h);
-      pipeline.resize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
+      pipeline.resize(w * pr, h * pr, p.ssgiScale);
     });
 
     var hudClock = document.getElementById('hud-clock');
@@ -2110,6 +2171,7 @@
     var hudCoords = document.getElementById('hud-coords');
     var hudFps = document.getElementById('hud-fps');
     var startEpoch = Date.now(), lastTime = performance.now(), elapsed = 0, fpsSmooth = 60;
+    var lastHudUpdate = 0, lastClockStr = '', lastZoneStr = '';
 
     function animate(now) {
       requestAnimationFrame(animate);
@@ -2121,14 +2183,17 @@
       world.update(dt, elapsed, state.shafts);
       pipeline.render(dt, state);
 
-      if (Math.floor(elapsed * 60) % 10 === 0) {
+      if (now - lastHudUpdate >= 250) {
+        lastHudUpdate = now;
         var sec = Math.floor((Date.now() - startEpoch) / 1000);
         var s = (4 + sec) % 60, m = 9 + Math.floor((4 + sec) / 60);
-        hudClock.textContent = '2026-12-23 17:' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ' 北京时间';
+        var clockStr = '2026-12-23 17:' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ' 北京时间';
+        if (clockStr !== lastClockStr) { hudClock.textContent = clockStr; lastClockStr = clockStr; }
         var expVal = pipeline.getExposure() * Math.pow(2, state.exposureBias);
         var iso = Math.round(THREE.MathUtils.clamp(expVal * 320, 100, 3200) / 50) * 50;
         hudExp.textContent = (state.autoExposure ? '自动曝光 ' : '手动曝光 ') + expVal.toFixed(2) + ' · ISO ' + iso + ' · 全局光照 ' + (state.giBounce > 0.01 ? '开' : '关');
-        hudZone.textContent = bodycam.getZoneName();
+        var zoneStr = bodycam.getZoneName();
+        if (zoneStr !== lastZoneStr) { hudZone.textContent = zoneStr; lastZoneStr = zoneStr; }
         hudCoords.textContent = 'X ' + (bodycam.pos.x >= 0 ? '+' : '') + bodycam.pos.x.toFixed(1) + 'm · Z ' + (bodycam.pos.z >= 0 ? '+' : '') + bodycam.pos.z.toFixed(1) + 'm';
         if (hudFps) hudFps.textContent = Math.round(fpsSmooth) + ' FPS · 电量 74% · HDR环境光';
       }
