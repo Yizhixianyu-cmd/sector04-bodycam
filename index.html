@@ -50,7 +50,7 @@
 
   #hud-top-left {
     position: fixed; top: 16px; left: 18px; z-index: 20;
-    display: flex; flex-direction: column; gap: 8px; max-width: 390px;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
   }
   .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .cam-btn {
@@ -177,7 +177,6 @@
   <div class="btn-row">
     <button id="btn-settings" class="cam-btn" title="HDR 与全局光照设置 (G)">画质 / 光照 [G]</button>
     <button id="btn-quality" class="cam-btn" title="切换性能档位：极致画质 / 均衡 / 流畅 (P)">性能: 极致画质 [P]</button>
-    <button id="btn-fullscreen" class="cam-btn" title="进入/退出全屏 (V)">全屏 [V]</button>
     <button id="btn-flashlight" class="cam-btn" title="开关手电筒 (F)">手电 [F]</button>
     <button id="btn-audio" class="cam-btn" title="开关环境音效 (M)">音效 [M]</button>
     <button id="btn-hud" class="cam-btn" title="显示/隐藏界面 HUD (H)">界面 [H]</button>
@@ -213,8 +212,12 @@
       <input type="range" id="sl-exp" min="-1.5" max="1.5" step="0.05" value="0.0" />
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>记录仪鱼眼畸变</span><span class="val" id="val-fish">100%</span></div>
-      <input type="range" id="sl-fish" min="0" max="150" step="5" value="100" />
+      <div class="ctrl-label"><span>记录仪鱼眼畸变</span><span class="val" id="val-fish">0%</span></div>
+      <input type="range" id="sl-fish" min="0" max="150" step="5" value="0" />
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>视角灵敏度</span><span class="val" id="val-sens">1.0×</span></div>
+      <input type="range" id="sl-sens" min="0.2" max="2.5" step="0.1" value="1.0" />
     </div>
     <div class="toggle-row">
       <label for="chk-autoexp">自动曝光（人眼适应）</label>
@@ -245,7 +248,7 @@
 </div>
 
 <div id="hud-bottom-left">
-  <span class="kbd">点击/拖拽</span> 转动视角 · <span class="kbd">WASD</span> 移动 · <span class="kbd">Shift</span> 冲刺 · <span class="kbd">C</span> 下蹲 · <span class="kbd">F</span> 手电 · <span class="kbd">V</span> 全屏 · <span class="kbd">1-4</span> 切换视角
+  <span class="kbd">点击/拖拽</span> 转动视角 · <span class="kbd">WASD</span> 移动 · <span class="kbd">Shift</span> 冲刺 · <span class="kbd">C</span> 下蹲 · <span class="kbd">F</span> 手电 · <span class="kbd">1-4</span> 切换视角
 </div>
 
 <div id="hud-bottom-right">
@@ -253,7 +256,7 @@
   <div class="hud-dim" id="hud-coords">X +3.8m · Z +4.2m</div>
 </div>
 
-<div id="start-banner">点击画面自动全屏并进入漫游 · 拖拽环顾四周 · 按 1–4 切换机位</div>
+<div id="start-banner">点击画面进入记录仪漫游 · 拖拽环顾四周 · 按 1–4 切换机位</div>
 <div id="touch-pad"><div id="touch-knob"></div></div>
 
 <script>
@@ -806,9 +809,9 @@
       uSSGIIntensity: { value: 0.85 },
       uSSAOIntensity: { value: 0.82 },
       uBloomIntensity:{ value: 0.58 },
-      uFisheyeK1:     { value: 0.14 },
-      uFisheyeK2:     { value: 0.036 },
-      uFisheyeZoom:   { value: 0.93 },
+      uFisheyeK1:     { value: 0.0 },
+      uFisheyeK2:     { value: 0.0 },
+      uFisheyeZoom:   { value: 1.0 },
       uCAIntensity:   { value: 0.0032 },
       uVignette:      { value: 0.48 },
       uGrainIntensity:{ value: 0.022 },
@@ -1816,6 +1819,7 @@
     var targetYaw = yaw, targetPitch = pitch;
     var keys = {}, bobTime = 0, stepAccum = 0, roll = 0, crouchAmt = 0;
     var isLocked = false, isDragging = false, lastX = 0, lastY = 0, touchMoveX = 0, touchMoveY = 0;
+    var lookSens = 1.0;
 
     var torch = new THREE.SpotLight(0xeef6ff, 0.0, 22, Math.PI * 0.22, 0.55, 1.6);
     torch.position.set(0.14, -0.18, -0.05);
@@ -1859,13 +1863,15 @@
     window.addEventListener('mouseup', function () { isDragging = false; });
     window.addEventListener('mousemove', function (e) {
       if (isLocked) {
-        targetYaw -= e.movementX * 0.0021;
-        targetPitch = THREE.MathUtils.clamp(targetPitch - e.movementY * 0.0021, -1.15, 1.15);
+        var mx = e.movementX || 0, my = e.movementY || 0;
+        if (Math.abs(mx) > 200 || Math.abs(my) > 200) return;
+        targetYaw -= mx * 0.0009 * lookSens;
+        targetPitch = THREE.MathUtils.clamp(targetPitch - my * 0.0009 * lookSens, -1.15, 1.15);
       } else if (isDragging) {
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
-        targetYaw -= dx * 0.0042;
-        targetPitch = THREE.MathUtils.clamp(targetPitch - dy * 0.0042, -1.15, 1.15);
+        targetYaw -= dx * 0.0018 * lookSens;
+        targetPitch = THREE.MathUtils.clamp(targetPitch - dy * 0.0018 * lookSens, -1.15, 1.15);
       }
     });
     document.addEventListener('pointerlockchange', function () { isLocked = document.pointerLockElement === domEl; });
@@ -1879,8 +1885,8 @@
       for (var i = 0; i < e.changedTouches.length; i++) {
         var t = e.changedTouches[i];
         if (t.identifier === lookTouchId) {
-          targetYaw -= (t.clientX - tlx) * 0.005;
-          targetPitch = THREE.MathUtils.clamp(targetPitch - (t.clientY - tly) * 0.005, -1.1, 1.1);
+          targetYaw -= (t.clientX - tlx) * 0.0024 * lookSens;
+          targetPitch = THREE.MathUtils.clamp(targetPitch - (t.clientY - tly) * 0.0024 * lookSens, -1.1, 1.1);
           tlx = t.clientX; tly = t.clientY;
         }
       }
@@ -1904,6 +1910,7 @@
     return {
       pos: pos,
       setWaypoint: setWaypoint,
+      setSensitivity: function (v) { lookSens = THREE.MathUtils.clamp(v, 0.2, 2.5); },
       toggleTorch: function () {
         torchOn = !torchOn; torch.intensity = torchOn ? 58.0 : 0.0; audio.playClick(); return torchOn;
       },
@@ -2033,7 +2040,7 @@
       ssgi: 0.85,
       bloom: 0.58,
       exposureBias: 0.0,
-      fisheye: 1.0,
+      fisheye: 0.0,
       autoExposure: true,
       shafts: true,
       grainEnabled: true,
@@ -2044,73 +2051,10 @@
     var panel = document.getElementById('settings-panel');
     var btnSettings = document.getElementById('btn-settings');
     var btnQuality = document.getElementById('btn-quality');
-    var btnFullscreen = document.getElementById('btn-fullscreen');
     var btnFlash = document.getElementById('btn-flashlight');
     var btnAudio = document.getElementById('btn-audio');
     var btnHud = document.getElementById('btn-hud');
     var qBtns = document.querySelectorAll('.q-btn');
-
-    function isFullscreen() {
-      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-    }
-    function enterFullscreen() {
-      if (isFullscreen()) return;
-      var el = document.documentElement;
-      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (req) {
-        try {
-          var ret = req.call(el);
-          if (ret && typeof ret.catch === 'function') ret.catch(function () {});
-        } catch (err) {}
-      }
-    }
-    function exitFullscreen() {
-      if (!isFullscreen()) return;
-      var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-      if (ex) {
-        try {
-          var ret = ex.call(document);
-          if (ret && typeof ret.catch === 'function') ret.catch(function () {});
-        } catch (err) {}
-      }
-    }
-    function toggleFullscreen() {
-      if (isFullscreen()) exitFullscreen();
-      else enterFullscreen();
-    }
-    function updateFullscreenBtn() {
-      var fs = isFullscreen();
-      if (btnFullscreen) {
-        btnFullscreen.textContent = fs ? '退出全屏 [V]' : '全屏 [V]';
-        btnFullscreen.classList.toggle('active', fs);
-      }
-    }
-    function handleResize() {
-      var w = window.innerWidth, h = window.innerHeight;
-      var p = qualityPresets[currentQuality];
-      var pr = calcPixelRatio(p);
-      camera.aspect = w / h; camera.updateProjectionMatrix();
-      renderer.setPixelRatio(pr);
-      renderer.setSize(w, h);
-      pipeline.resize(w * pr, h * pr, p.ssgiScale);
-    }
-
-    // Attempt fullscreen on load (works in kiosk/app contexts) + auto-enter on first user gesture
-    enterFullscreen();
-    var autoFsDone = false;
-    function triggerFirstGestureFullscreen(e) {
-      if (autoFsDone) return;
-      if (e && e.target === btnFullscreen) { autoFsDone = true; return; }
-      if (e && e.type === 'keydown' && (e.code === 'Escape' || e.code === 'KeyV')) return;
-      autoFsDone = true;
-      enterFullscreen();
-    }
-    document.addEventListener('click', triggerFirstGestureFullscreen, true);
-    document.addEventListener('touchend', triggerFirstGestureFullscreen, true);
-    document.addEventListener('keydown', triggerFirstGestureFullscreen, true);
-    document.addEventListener('fullscreenchange', function () { updateFullscreenBtn(); handleResize(); });
-    document.addEventListener('webkitfullscreenchange', function () { updateFullscreenBtn(); handleResize(); });
-    updateFullscreenBtn();
 
     function applyQualityPreset(key) {
       var p = qualityPresets[key];
@@ -2151,7 +2095,6 @@
     }
     btnSettings.addEventListener('click', toggleSettings);
     btnQuality.addEventListener('click', cycleQualityPreset);
-    if (btnFullscreen) btnFullscreen.addEventListener('click', function () { autoFsDone = true; toggleFullscreen(); });
     for (var qi = 0; qi < qBtns.length; qi++) {
       qBtns[qi].addEventListener('click', function () {
         applyQualityPreset(this.getAttribute('data-q'));
@@ -2190,6 +2133,11 @@
       var v = parseInt(e.target.value, 10); state.fisheye = v / 100;
       document.getElementById('val-fish').textContent = v + '%';
     });
+    document.getElementById('sl-sens').addEventListener('input', function (e) {
+      var v = parseFloat(e.target.value);
+      bodycam.setSensitivity(v);
+      document.getElementById('val-sens').textContent = v.toFixed(1) + '×';
+    });
     document.getElementById('chk-autoexp').addEventListener('change', function (e) { state.autoExposure = e.target.checked; });
     document.getElementById('chk-shafts').addEventListener('change', function (e) { state.shafts = e.target.checked; });
     document.getElementById('chk-grain').addEventListener('change', function (e) { state.grainEnabled = e.target.checked; });
@@ -2202,15 +2150,12 @@
     }
     document.getElementById('start-banner').addEventListener('click', function () {
       this.classList.add('hidden'); audio.enableIfFirstGesture();
-      autoFsDone = true;
-      enterFullscreen();
       if (renderer.domElement.requestPointerLock) { try { renderer.domElement.requestPointerLock(); } catch (err) {} }
     });
 
     window.addEventListener('keydown', function (e) {
       if (e.code === 'KeyG') toggleSettings();
       else if (e.code === 'KeyP') cycleQualityPreset();
-      else if (e.code === 'KeyV') { autoFsDone = true; toggleFullscreen(); }
       else if (e.code === 'KeyF') btnFlash.classList.toggle('active', bodycam.toggleTorch());
       else if (e.code === 'KeyM') btnAudio.classList.toggle('active', audio.toggle());
       else if (e.code === 'KeyH') {
@@ -2223,7 +2168,15 @@
       else if (e.code === 'Digit4') bodycam.setWaypoint(3);
     });
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', function () {
+      var w = window.innerWidth, h = window.innerHeight;
+      var p = qualityPresets[currentQuality];
+      var pr = calcPixelRatio(p);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(pr);
+      renderer.setSize(w, h);
+      pipeline.resize(w * pr, h * pr, p.ssgiScale);
+    });
 
     var hudClock = document.getElementById('hud-clock');
     var hudExp = document.getElementById('hud-exposure');
