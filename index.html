@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SECTOR 04 — Abandoned Interior · Photorealistic HDR GI Bodycam</title>
+<title>04号区域 — 废弃室内 · 写实 HDR 全局光照执法记录仪</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
     background: #040404;
-    font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+    font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
     color: #ece8df;
   }
   #canvas-wrap { position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: crosshair; }
@@ -50,7 +50,7 @@
 
   #hud-top-left {
     position: fixed; top: 16px; left: 18px; z-index: 20;
-    display: flex; flex-direction: column; gap: 8px; max-width: 295px;
+    display: flex; flex-direction: column; gap: 8px; max-width: 320px;
   }
   .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .cam-btn {
@@ -165,78 +165,78 @@
 
 <div id="hud-top-left">
   <div class="btn-row">
-    <button id="btn-settings" class="cam-btn" title="HDR & GI Settings (G)">GI / HDR [G]</button>
-    <button id="btn-flashlight" class="cam-btn" title="Toggle Flashlight (F)">TORCH [F]</button>
-    <button id="btn-audio" class="cam-btn" title="Toggle Ambient Audio (M)">AUDIO [M]</button>
-    <button id="btn-hud" class="cam-btn" title="Toggle Bodycam HUD (H)">HUD [H]</button>
+    <button id="btn-settings" class="cam-btn" title="HDR 与全局光照设置 (G)">画质 / 光照 [G]</button>
+    <button id="btn-flashlight" class="cam-btn" title="开关手电筒 (F)">手电 [F]</button>
+    <button id="btn-audio" class="cam-btn" title="开关环境音效 (M)">音效 [M]</button>
+    <button id="btn-hud" class="cam-btn" title="显示/隐藏界面 HUD (H)">界面 [H]</button>
   </div>
   <div id="settings-panel">
     <div class="panel-title">
-      <span>HDR / GI / Bodycam</span>
-      <span id="hdr-badge" style="font-size:9px;color:#93c5fd;">HDR16F · IBL</span>
+      <span>HDR / 全局光照 / 记录仪</span>
+      <span id="hdr-badge" style="font-size:9px;color:#93c5fd;">HDR16F · 环境光</span>
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>Sun Elevation (Golden Hour)</span><span class="val" id="val-sun">11°</span></div>
+      <div class="ctrl-label"><span>太阳高度角（黄金时刻）</span><span class="val" id="val-sun">11°</span></div>
       <input type="range" id="sl-sun" min="4" max="24" step="0.5" value="11" />
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>GI Bounce Radiosity</span><span class="val" id="val-gi">100%</span></div>
+      <div class="ctrl-label"><span>全局光照反弹强度</span><span class="val" id="val-gi">100%</span></div>
       <input type="range" id="sl-gi" min="0" max="200" step="5" value="100" />
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>SSGI / SSAO Indirect</span><span class="val" id="val-ssgi">85%</span></div>
+      <div class="ctrl-label"><span>屏幕空间间接光 / 遮蔽</span><span class="val" id="val-ssgi">85%</span></div>
       <input type="range" id="sl-ssgi" min="0" max="150" step="5" value="85" />
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>HDR Bloom &amp; Halation</span><span class="val" id="val-bloom">58%</span></div>
+      <div class="ctrl-label"><span>HDR 泛光与光晕</span><span class="val" id="val-bloom">58%</span></div>
       <input type="range" id="sl-bloom" min="0" max="140" step="5" value="58" />
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>Exposure Bias (EV)</span><span class="val" id="val-exp">+0.0</span></div>
+      <div class="ctrl-label"><span>曝光补偿 (EV)</span><span class="val" id="val-exp">+0.0</span></div>
       <input type="range" id="sl-exp" min="-1.5" max="1.5" step="0.05" value="0.0" />
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-label"><span>Bodycam Fisheye Warp</span><span class="val" id="val-fish">100%</span></div>
+      <div class="ctrl-label"><span>记录仪鱼眼畸变</span><span class="val" id="val-fish">100%</span></div>
       <input type="range" id="sl-fish" min="0" max="150" step="5" value="100" />
     </div>
     <div class="toggle-row">
-      <label for="chk-autoexp">Auto-Exposure (Eye Adapt)</label>
+      <label for="chk-autoexp">自动曝光（人眼适应）</label>
       <input type="checkbox" id="chk-autoexp" checked />
     </div>
     <div class="toggle-row">
-      <label for="chk-shafts">Volumetric Sunbeams</label>
+      <label for="chk-shafts">体积丁达尔光束</label>
       <input type="checkbox" id="chk-shafts" checked />
     </div>
     <div class="toggle-row">
-      <label for="chk-grain">Bodycam CMOS Grain &amp; CA</label>
+      <label for="chk-grain">CMOS 噪点与色差</label>
       <input type="checkbox" id="chk-grain" checked />
     </div>
     <div class="waypoint-row">
-      <button class="wp-btn" data-wp="0">[1] Main Sunlit Hall</button>
-      <button class="wp-btn" data-wp="1">[2] Breached Wall</button>
-      <button class="wp-btn" data-wp="2">[3] Squatter's Nook</button>
-      <button class="wp-btn" data-wp="3">[4] Graffiti Mural</button>
+      <button class="wp-btn" data-wp="0">[1] 采光主厅</button>
+      <button class="wp-btn" data-wp="1">[2] 破损墙缺口</button>
+      <button class="wp-btn" data-wp="2">[3] 角落营地</button>
+      <button class="wp-btn" data-wp="3">[4] 涂鸦壁画墙</button>
     </div>
   </div>
 </div>
 
 <div id="hud-top-right">
-  <div class="rec-row"><span class="rec-dot"></span><span>REC · BODYCAM-04</span></div>
-  <div class="hud-dim" id="hud-clock">2026-12-23 17:09:04 JST</div>
-  <div class="hud-meta" id="hud-exposure">AE 1.15 · ISO 350 · GI ON</div>
-  <div class="hud-dim" id="hud-fps">60 FPS · BAT 74% · HDR-IBL</div>
+  <div class="rec-row"><span class="rec-dot"></span><span>录制中 · 记录仪-04</span></div>
+  <div class="hud-dim" id="hud-clock">2026-12-23 17:09:04 北京时间</div>
+  <div class="hud-meta" id="hud-exposure">自动曝光 1.15 · ISO 350 · 全局光照 开</div>
+  <div class="hud-dim" id="hud-fps">60 FPS · 电量 74% · HDR环境光</div>
 </div>
 
 <div id="hud-bottom-left">
-  <span class="kbd">Click/Drag</span> Look · <span class="kbd">WASD</span> Walk · <span class="kbd">Shift</span> Sprint · <span class="kbd">C</span> Crouch · <span class="kbd">F</span> Torch · <span class="kbd">1-4</span> Views
+  <span class="kbd">点击/拖拽</span> 转动视角 · <span class="kbd">WASD</span> 移动 · <span class="kbd">Shift</span> 冲刺 · <span class="kbd">C</span> 下蹲 · <span class="kbd">F</span> 手电 · <span class="kbd">1-4</span> 切换视角
 </div>
 
 <div id="hud-bottom-right">
-  <div id="hud-zone">SECTOR 04 · MAIN NAVE</div>
+  <div id="hud-zone">04号区域 · 采光主厅</div>
   <div class="hud-dim" id="hud-coords">X +3.8m · Z +4.2m</div>
 </div>
 
-<div id="start-banner">Click scene to walk with Bodycam · Drag to look · Press 1–4 for viewpoints</div>
+<div id="start-banner">点击画面进入记录仪漫游 · 拖拽环顾四周 · 按 1–4 切换机位</div>
 <div id="touch-pad"><div id="touch-knob"></div></div>
 
 <script>
@@ -1820,10 +1820,10 @@
     var torchOn = false;
 
     var waypoints = [
-      { name: 'MAIN NAVE',       pos: [ 3.8, 1.50,  4.2], yaw:  0.76, pitch: -0.05 },
-      { name: 'WALL BREACH',     pos: [-5.4, 1.50,  3.8], yaw:  1.15, pitch:  0.02 },
-      { name: "SQUATTER'S NOOK", pos: [ 4.6, 1.48, -2.2], yaw: -0.78, pitch: -0.10 },
-      { name: 'GRAFFITI MURAL',  pos: [-3.2, 1.50, -1.8], yaw:  0.22, pitch:  0.01 }
+      { name: '采光主厅',   pos: [ 3.8, 1.50,  4.2], yaw:  0.76, pitch: -0.05 },
+      { name: '破损墙缺口', pos: [-5.4, 1.50,  3.8], yaw:  1.15, pitch:  0.02 },
+      { name: '角落营地',   pos: [ 4.6, 1.48, -2.2], yaw: -0.78, pitch: -0.10 },
+      { name: '涂鸦壁画墙', pos: [-3.2, 1.50, -1.8], yaw:  0.22, pitch:  0.01 }
     ];
 
     function setWaypoint(idx) {
@@ -1937,10 +1937,10 @@
         if (torchOn) torch.intensity = 58.0 + Math.sin(elapsed * 37.0) * 1.1;
       },
       getZoneName: function () {
-        if (pos.x > 3.5 && pos.z < -1.0) return "SECTOR 04 · SQUATTER'S NOOK";
-        if (pos.x < -4.8 && pos.z > 1.2) return 'SECTOR 04 · BREACHED WALL';
-        if (pos.z < -3.0 && pos.x < 3.0) return 'SECTOR 04 · GRAFFITI MURAL';
-        return 'SECTOR 04 · MAIN SUNLIT NAVE';
+        if (pos.x > 3.5 && pos.z < -1.0) return '04号区域 · 角落营地';
+        if (pos.x < -4.8 && pos.z > 1.2) return '04号区域 · 破损墙缺口';
+        if (pos.z < -3.0 && pos.x < 3.0) return '04号区域 · 涂鸦壁画墙';
+        return '04号区域 · 采光主厅';
       }
     };
   }
@@ -2008,7 +2008,7 @@
     var bodycam = createBodycamController(camera, world.colliders, audio, renderer.domElement);
     var pipeline = createHDRBodycamPipeline(renderer, scene, camera);
 
-    document.getElementById('hdr-badge').textContent = pipeline.isHDRFloat ? 'HDR16F · IBL' : 'LDR8 · IBL';
+    document.getElementById('hdr-badge').textContent = pipeline.isHDRFloat ? 'HDR16F · 环境光' : 'LDR8 · 环境光';
 
     var state = {
       sunDir: world.sunDir,
@@ -2124,13 +2124,13 @@
       if (Math.floor(elapsed * 60) % 10 === 0) {
         var sec = Math.floor((Date.now() - startEpoch) / 1000);
         var s = (4 + sec) % 60, m = 9 + Math.floor((4 + sec) / 60);
-        hudClock.textContent = '2026-12-23 17:' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ' JST';
+        hudClock.textContent = '2026-12-23 17:' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ' 北京时间';
         var expVal = pipeline.getExposure() * Math.pow(2, state.exposureBias);
         var iso = Math.round(THREE.MathUtils.clamp(expVal * 320, 100, 3200) / 50) * 50;
-        hudExp.textContent = (state.autoExposure ? 'AE ' : 'MAN ') + expVal.toFixed(2) + ' · ISO ' + iso + ' · GI ' + (state.giBounce > 0.01 ? 'ON' : 'OFF');
+        hudExp.textContent = (state.autoExposure ? '自动曝光 ' : '手动曝光 ') + expVal.toFixed(2) + ' · ISO ' + iso + ' · 全局光照 ' + (state.giBounce > 0.01 ? '开' : '关');
         hudZone.textContent = bodycam.getZoneName();
         hudCoords.textContent = 'X ' + (bodycam.pos.x >= 0 ? '+' : '') + bodycam.pos.x.toFixed(1) + 'm · Z ' + (bodycam.pos.z >= 0 ? '+' : '') + bodycam.pos.z.toFixed(1) + 'm';
-        if (hudFps) hudFps.textContent = Math.round(fpsSmooth) + ' FPS · BAT 74% · HDR-IBL';
+        if (hudFps) hudFps.textContent = Math.round(fpsSmooth) + ' FPS · 电量 74% · HDR环境光';
       }
     }
     requestAnimationFrame(animate);
